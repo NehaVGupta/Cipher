@@ -50,7 +50,7 @@ export function useAnalysis() {
 
   const send = useCallback(async (text, a = imageA, b = imageB) => {
     if (!text.trim()) return null
-    if (!a) { setNotice('Upload an image or load a demo dataset first.'); return null }
+    if (!a) { setNotice('Choose an image before asking a question.'); return null }
     setNotice(null)
     setMessages((m) => [...m, { role: 'user', text }])
     const rec = await q.ask({ query: text, image_id: a.id, image_b_id: b?.id, session_id: session.current })

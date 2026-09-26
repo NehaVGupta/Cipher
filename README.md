@@ -47,7 +47,7 @@ boxes, coordinates and confidence always shown alongside the text.
   step-by-step "How did SatQuery AI reach this answer?" trace.
 - **Grounding rule** — every analysis is validated (image quality, evidence count, class support) before
   a confidence is assigned; low confidence always yields the fixed insufficient-evidence sentence.
-- **Judge Demo Mode** — a scripted, clickable 4-minute walkthrough of every capability.
+- **Dedicated Demo workspace** — bundled synthetic datasets and a scripted, clickable walkthrough.
 - **GeoTIFF support** — real CRS/bounds/transform/band extraction via Rasterio, graceful pixel-coordinate
   fallback for plain images.
 - **Downloadable report & GeoJSON export** for any answer with spatial evidence.
@@ -121,7 +121,9 @@ npm install
 npm run dev     # http://localhost:5173, proxies /api to :8000
 ```
 
-Open `http://localhost:5173`, click **Demo Mode**, and follow [`docs/demo-script.md`](docs/demo-script.md).
+Open `http://localhost:5173`, use the prototype sign-in form, then choose **Demo** for bundled sample
+datasets or **Analysis** to upload your own imagery. Follow [`docs/demo-script.md`](docs/demo-script.md)
+for the guided walkthrough.
 
 The synthetic demo dataset is generated on first use (or run
 `python -m app.services.demo_data` inside `backend/` to pre-generate it).
@@ -148,7 +150,7 @@ docker compose --profile full up --build
 ## Demo walkthrough
 
 See [`docs/demo-script.md`](docs/demo-script.md) for the scripted ~4-minute flow, which is also available
-as clickable steps inside the app (Analysis workspace → "Show judge demo script").
+as clickable steps inside the app (Demo workspace → "Show demo walkthrough").
 
 ## API
 
@@ -185,7 +187,8 @@ cd frontend && npm test
 
 - Demo engines are unvalidated heuristics, not benchmarked trained models — confidence scores are
   informative but not calibrated probabilities.
-- No authentication layer (out of scope for the hackathon prototype).
+- The sign-in screen is a browser-only prototype gate, not authentication. It does not verify identity
+  or protect backend APIs.
 - PostgreSQL/PostGIS, Redis and MinIO are optional; the prototype defaults to local JSON storage and an
   in-memory cache so it runs with zero external services.
 - Synthetic demo imagery is illustrative only, and never presented as real satellite data.

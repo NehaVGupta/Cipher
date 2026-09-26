@@ -1,7 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { endPrototypeSession } from '../services/auth'
 
-const links = [['/', 'Home'], ['/dashboard', 'Dashboard'], ['/analysis', 'Analysis'], ['/models', 'Model monitoring']]
+const links = [['/', 'Home'], ['/dashboard', 'Dashboard'], ['/analysis', 'Analysis'], ['/demo', 'Demo'], ['/models', 'Model monitoring']]
 
 export function Logo() {
   return (

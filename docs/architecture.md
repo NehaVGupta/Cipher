@@ -47,8 +47,7 @@ image registration, and Lab-colour-space differencing for change detection. This
   stubs: inference, weights loading and registry selection still need to be implemented.
 
 The UI always labels this engine as **"Prototype inference · classical CV heuristics (not a trained
-model)"** — see `app/engines/demo.py::LABEL` — and the Architecture page lists exactly what is real vs.
-demo.
+model)"** — see `app/engines/demo.py::LABEL` — and the README lists what is real versus planned.
 
 ## Grounding & the "insufficient evidence" rule
 

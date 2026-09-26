@@ -27,7 +27,7 @@ export default function Home() {
           <p className="mt-5 max-w-lg text-base leading-7 text-mist-300">Run focused image analysis, inspect the visual evidence, and ask questions in plain language. Results stay connected to the imagery they came from.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/analysis" className="btn-primary">Open analysis</Link>
-            <Link to="/analysis?demo=1" className="btn-ghost">Explore sample scene</Link>
+            <Link to="/demo" className="btn-ghost">Explore sample scene</Link>
           </div>
           <p className="mt-5 text-xs text-mist-500">Upload an image or start with the included urban sample.</p>
         </div>
@@ -42,7 +42,7 @@ export default function Home() {
               <p className="text-sm font-medium text-mist-100">Urban overview</p>
               <p className="mt-0.5 text-xs text-mist-500">Included sample imagery</p>
             </div>
-            <Link to="/analysis?demo=1" className="text-sm text-signal hover:underline">Open sample <span aria-hidden="true">-&gt;</span></Link>
+            <Link to="/demo" className="text-sm text-signal hover:underline">Open sample <span aria-hidden="true">-&gt;</span></Link>
           </figcaption>
         </figure>
       </section>

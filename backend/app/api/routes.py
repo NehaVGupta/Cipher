@@ -113,13 +113,26 @@ def report(analysis_id: str):
 
 
 @router.get("/history")
-def history(limit: int = 50):
-    return deps.repo.list("analysis_index")[: max(1, min(limit, 200))]
+def history(limit: int = 50, include_demo: bool = True):
+    items = deps.repo.list("analysis_index")
+    if not include_demo:
+        items = _without_demo_data(items)
+    return items[: max(1, min(limit, 200))]
+
+
+def _without_demo_data(items):
+    demo_image_ids = {item["id"] for item in deps.repo.list("image_meta") if item.get("synthetic")}
+    return [item for item in items if not item.get(
+        "includes_demo_data",
+        any(image_id in demo_image_ids for image_id in item.get("image_ids", {}).values() if image_id),
+    )]
 
 
 @router.get("/stats")
-def stats():
+def stats(include_demo: bool = True):
     idx = deps.repo.list("analysis_index")
+    if not include_demo:
+        idx = _without_demo_data(idx)
     confs = [i["confidence"] for i in idx if i.get("confidence") is not None and i["status"] in ("high", "moderate")]
     imgs = {v for i in idx for v in i["image_ids"].values() if v}
     det, chg = {}, {}  # count each image (pair) once, so repeated questions don't inflate totals
