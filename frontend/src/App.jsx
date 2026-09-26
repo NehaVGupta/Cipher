@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
@@ -6,10 +6,16 @@ import Analysis from './pages/Analysis'
 import About from './pages/About'
 import Models from './pages/Models'
 import AuthPage from './pages/Auth'
+import { hasPrototypeSession } from './services/auth'
 
 export default function App() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const isAuthPage = pathname === '/login' || pathname === '/signup'
+  const isAuthenticated = hasPrototypeSession()
+
+  if (!isAuthPage && !isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />
+  if (isAuthPage && isAuthenticated) return <Navigate to="/" replace />
 
   return (
     <div className={`min-h-screen ${isAuthPage ? '' : 'flex flex-col md:flex-row'}`}>

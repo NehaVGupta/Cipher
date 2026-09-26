@@ -1,4 +1,5 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { endPrototypeSession } from '../services/auth'
 
 const links = [['/', 'Home'], ['/dashboard', 'Dashboard'], ['/analysis', 'Analysis'], ['/models', 'Model monitoring']]
 
@@ -14,11 +15,17 @@ export function Logo() {
 }
 
 export default function Navbar() {
+  const navigate = useNavigate()
+  const signOut = () => {
+    endPrototypeSession()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <aside className="sticky top-0 z-[1000] flex w-full shrink-0 flex-col border-b border-ink-600 bg-ink-950 md:h-screen md:w-60 md:border-b-0 md:border-r">
       <div className="flex items-center justify-between gap-3 px-4 py-3 md:block md:px-5 md:py-6">
         <Link to="/" aria-label="SatQuery AI home"><Logo /></Link>
-        <Link to="/login" className="text-sm text-mist-300 hover:text-mist-100 md:hidden">Sign in</Link>
+        <button type="button" onClick={signOut} className="text-sm text-mist-300 hover:text-mist-100 md:hidden">Sign out</button>
       </div>
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:px-3 md:pb-0" aria-label="Main">
         {links.map(([to, label]) => (
@@ -27,7 +34,7 @@ export default function Navbar() {
       </nav>
       <div className="mt-auto hidden border-t border-ink-600 p-4 md:block">
         <Link to="/analysis" className="btn-primary w-full">Open analysis</Link>
-        <Link to="/login" className="mt-3 block text-center text-sm text-mist-400 hover:text-mist-100">Sign in or create account</Link>
+        <button type="button" onClick={signOut} className="btn-ghost mt-3 w-full">Sign out</button>
         <p className="mt-5 font-mono text-[10px] uppercase tracking-wider text-mist-700">Prototype workspace</p>
       </div>
     </aside>

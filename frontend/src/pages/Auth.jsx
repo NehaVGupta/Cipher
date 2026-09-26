@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Navbar'
+import { startPrototypeSession } from '../services/auth'
 
 export default function AuthPage() {
-  const isSignup = useLocation().pathname === '/signup'
-  const [notice, setNotice] = useState('')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isSignup = location.pathname === '/signup'
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    setNotice('Account access is not connected yet. No credentials were sent or saved.')
+    startPrototypeSession()
+    const from = location.state?.from
+    navigate(from ? `${from.pathname}${from.search || ''}` : '/', { replace: true })
   }
 
   return (
@@ -49,7 +53,6 @@ export default function AuthPage() {
               <span>Password</span>
               <input type="password" autoComplete={isSignup ? 'new-password' : 'current-password'} minLength="8" required className="w-full rounded-md border border-ink-600 bg-ink-900 px-3 py-2.5 text-mist-100 outline-none focus:border-signal focus:ring-1 focus:ring-signal" />
             </label>
-            {notice && <p role="status" className="rounded-md border border-amber-flag/30 bg-amber-flag/5 px-3 py-2.5 text-sm text-amber-flag">{notice}</p>}
             <button type="submit" className="btn-primary w-full">{isSignup ? 'Create account' : 'Sign in'}</button>
           </form>
 
@@ -57,7 +60,7 @@ export default function AuthPage() {
             {isSignup ? 'Already have an account?' : 'New to SatQuery AI?'}{' '}
             <Link to={isSignup ? '/login' : '/signup'} className="text-signal hover:underline">{isSignup ? 'Sign in' : 'Create an account'}</Link>
           </p>
-          <p className="mt-8 border-t border-ink-600 pt-5 text-xs leading-5 text-mist-500">Prototype preview only. Account services are not connected; credentials are not sent or stored.</p>
+          <p className="mt-8 border-t border-ink-600 pt-5 text-xs leading-5 text-mist-500">Prototype access only. A valid form creates a browser-tab session; identity is not verified and backend APIs are not protected.</p>
         </div>
       </section>
     </div>
