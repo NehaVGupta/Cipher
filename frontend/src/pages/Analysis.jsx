@@ -83,7 +83,7 @@ export default function AnalysisPage() {
   const highlightIds = record?.evidence?.focus_ids || A.highlightId ? [...(record?.evidence?.focus_ids || []), A.highlightId].filter(Boolean) : []
 
   return (
-    <div className="flex h-[calc(100vh-56px)] flex-col lg:flex-row">
+    <div className="flex h-[calc(100vh-104px)] flex-col lg:flex-row md:h-screen">
       <aside className="w-full shrink-0 space-y-5 overflow-y-auto border-b border-ink-600 p-4 lg:w-72 lg:border-b-0 lg:border-r">
         <UploadPanel label="Image A (required)" image={A.imageA} onFile={(f) => A.setImage('a', f)} onClear={() => A.clearImage('a')} uploading={A.uploading} />
         <UploadPanel label="Image B (for change detection)" image={A.imageB} onFile={(f) => A.setImage('b', f)} onClear={() => A.clearImage('b')} uploading={A.uploading} hint="Optional — same scene, later date" />
