@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 
-const links = [['/', 'Home'], ['/dashboard', 'Dashboard'], ['/analysis', 'Analysis'], ['/architecture', 'Architecture'], ['/models', 'Model monitoring']]
+const links = [['/', 'Home'], ['/dashboard', 'Dashboard'], ['/analysis', 'Analysis'], ['/models', 'Model monitoring']]
 
 export function Logo() {
   return (

@@ -57,14 +57,39 @@ boxes, coordinates and confidence always shown alongside the text.
 ## Architecture
 
 ```
-User → SatQuery AI UI (React/Leaflet) → FastAPI
-     → Query Understanding → Agentic Model Router
-     → Specialist Models (object detection · segmentation · change detection · image understanding)
-     → Evidence Aggregation → Validation/Confidence → Grounded Response → Visual Evidence + Map
+Browser (React + Leaflet)
+  → FastAPI request validation and image metadata
+  → Query router (intent, modality, and follow-up context)
+  → Orchestrator plan and specialist engine registry
+  → Detection / segmentation / change analysis
+  → Evidence extraction and confidence validation
+  → Grounded response and map visualizations
 ```
 
-Full detail, including exactly what is a trained model vs. classical-CV prototype inference, is in
-[`docs/architecture.md`](docs/architecture.md).
+The query router classifies a question and whether it needs one image, an image pair, or existing
+analysis context. The orchestrator turns that intent into a plan and calls the relevant engine through
+shared interfaces in `backend/app/engines/base.py`. The registry currently selects classical computer-
+vision demo engines by default; model adapters are extension points, not active trained models.
+
+| Capability | Current prototype implementation | Planned adapter |
+|---|---|---|
+| Object detection | OpenCV connected components with color, shape, and contrast heuristics | YOLO or Faster R-CNN |
+| Land-cover segmentation | HSV/ExG color-space masks | U-Net or SegFormer |
+| Change detection | Phase-correlation registration and Lab-space differencing | Siamese U-Net or a change-detection transformer |
+| Scene understanding | Template response composed from measured counts and coverage | GeoChat-style remote-sensing vision-language model |
+| Optical/SAR fusion | Not implemented | Optical/SAR fusion model |
+
+The evidence service checks image quality, supported classes, and evidence counts before assigning
+confidence. The response layer uses templates over structured evidence rather than asking a language
+model to freely describe the image. Low-confidence results are explicitly marked as insufficient
+evidence. Follow-up questions can reuse a previous analysis record and its evidence without rerunning
+the specialist engine.
+
+Analysis records and uploaded files use the repository/storage abstractions: local JSON and filesystem
+storage are the defaults, while Redis and S3-compatible storage are optional integrations. The SQLAlchemy
+PostGIS schema is a production migration path and is not used by the prototype at runtime.
+
+For implementation details and known limitations, see [`docs/architecture.md`](docs/architecture.md).
 
 ## Tech stack
 

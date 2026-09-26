@@ -53,7 +53,6 @@ export default function Home() {
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-mist-500">Available in this prototype</p>
             <h2 id="capabilities-title" className="mt-2 font-display text-2xl font-medium">Analysis tools</h2>
           </div>
-          <Link to="/architecture" className="text-sm text-mist-300 hover:text-mist-100">View system architecture</Link>
         </div>
         <div className="grid gap-0 sm:grid-cols-3">
           {CAPABILITIES.map(([number, title, description]) => (
