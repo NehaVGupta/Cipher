@@ -10,6 +10,7 @@ from app.utils.errors import UserError
 def require_authenticated(request: Request):
     token = request.cookies.get(settings.auth_session_cookie)
     user, _ = deps.auth.authenticate(token)
+    request.state.auth_user = user
     return user
 
 

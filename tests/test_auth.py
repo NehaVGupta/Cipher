@@ -118,3 +118,49 @@ def test_password_reset_revokes_existing_sessions(monkeypatch):
     assert client.post("/api/auth/reset-password", json={"token": tokens[0], "new_password": reset_password,
                                                          "confirm_password": reset_password}).status_code == 200
     assert client.get("/api/auth/me").status_code == 401
+
+
+def test_accounts_have_private_images_history_and_stats():
+    def create_account(name, email):
+        account = TestClient(app)
+        password = "Test@1234"
+        created = account.post("/api/auth/register", json={"full_name": name, "email": email,
+                                                            "password": password, "confirm_password": password})
+        assert created.status_code == 201
+        logged_in = account.post("/api/auth/login", json={"email": email, "password": password})
+        assert logged_in.status_code == 200
+        account.headers.update({"x-csrf-token": account.cookies.get(settings.auth_csrf_cookie)})
+        return account
+
+    alice = create_account("Alice Analyst", "alice.isolation@example.com")
+    bob = create_account("Bob Analyst", "bob.isolation@example.com")
+    sample = alice.post("/api/demo/load/urban").json()
+    demo_image_id = sample["images"][0]["id"]
+
+    alice_query = alice.post("/api/query", json={"query": "How many buildings are visible?", "image_id": demo_image_id})
+    assert alice_query.status_code == 200
+    alice_analysis_id = alice_query.json()["id"]
+    assert alice.get("/api/history").json()[0]["id"] == alice_analysis_id
+    assert bob.get("/api/history").json() == []
+    assert alice.get("/api/stats").json()["queries_executed"] == 1
+    bob_stats = bob.get("/api/stats")
+    assert bob_stats.status_code == 200, bob_stats.text
+    assert bob_stats.json()["queries_executed"] == 0
+    assert bob.get(f"/api/analysis/{alice_analysis_id}").status_code == 404
+    assert bob.get(f"/api/analysis/{alice_analysis_id}/geojson").status_code == 404
+    assert bob.get(f"/api/report/{alice_analysis_id}").status_code == 404
+    assert "owner_user_id" not in alice.get("/api/history").json()[0]
+
+    uploaded_png = deps.images.png_bytes(demo_image_id)
+    upload = alice.post("/api/upload", files={"file": ("private.png", uploaded_png, "image/png")})
+    assert upload.status_code == 200
+    private_image_id = upload.json()["id"]
+    assert alice.get(f"/api/image/{private_image_id}").status_code == 200
+    assert bob.get(f"/api/image/{private_image_id}").status_code == 404
+    assert bob.post("/api/query", json={"query": "Describe this image", "image_id": private_image_id}).status_code == 404
+
+    bob_query = bob.post("/api/query", json={"query": "Show me the water bodies", "image_id": demo_image_id})
+    assert bob_query.status_code == 200
+    bob_analysis_id = bob_query.json()["id"]
+    assert [item["id"] for item in bob.get("/api/history").json()] == [bob_analysis_id]
+    assert [item["id"] for item in alice.get("/api/history").json()] == [alice_analysis_id]
