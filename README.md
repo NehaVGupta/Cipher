@@ -121,7 +121,7 @@ npm install
 npm run dev     # http://localhost:5173, proxies /api to :8000
 ```
 
-Open `http://localhost:5173`, use the prototype sign-in form, then choose **Demo** for bundled sample
+Open `http://localhost:5173`, create an account or sign in, then choose **Demo** for bundled sample
 datasets or **Analysis** to upload your own imagery. Follow [`docs/demo-script.md`](docs/demo-script.md)
 for the guided walkthrough.
 
@@ -130,8 +130,9 @@ The synthetic demo dataset is generated on first use (or run
 
 ### Environment variables
 
-See [`.env.example`](.env.example) — every variable has a working default; nothing must be set to run
-the prototype locally.
+See [`.env.example`](.env.example). SMTP settings are optional for local development; configure
+`SMTP_HOST`, `SMTP_FROM`, and related SMTP variables to deliver password reset links. Set
+`AUTH_COOKIE_SECURE=true` behind HTTPS and set `AUTH_FRONTEND_URL` to the public frontend origin.
 
 ## Docker
 
@@ -156,6 +157,11 @@ as clickable steps inside the app (Demo workspace → "Show demo walkthrough").
 
 See [`docs/api.md`](docs/api.md) for the full endpoint reference and response shapes.
 
+Authentication uses scrypt password hashes, opaque server-side sessions in HttpOnly cookies, CSRF
+checks on state-changing authenticated requests, and single-use hashed reset tokens. Accounts and
+sessions use the existing JSON repository, so this implementation is suitable for the current
+single-instance prototype, not a multi-worker production deployment.
+
 ## What is real vs. prototype
 
 **Real, working end-to-end:** file upload/validation/quality checks, GeoTIFF metadata extraction, the
@@ -176,7 +182,7 @@ Full breakdown: [`docs/architecture.md`](docs/architecture.md#what-is-real-in-th
 ## Testing
 
 ```bash
-# Backend (21 tests: routing, validation, all three analyses, follow-ups, errors, security)
+# Backend (28 tests: authentication, routing, analyses, follow-ups, errors, security)
 cd backend && pip install -r requirements.txt pytest httpx && cd .. && pytest tests -q
 
 # Frontend (unit tests for confidence tiers and coordinate math)
@@ -187,8 +193,10 @@ cd frontend && npm test
 
 - Demo engines are unvalidated heuristics, not benchmarked trained models — confidence scores are
   informative but not calibrated probabilities.
-- The sign-in screen is a browser-only prototype gate, not authentication. It does not verify identity
-  or protect backend APIs.
+- User and session records currently use local JSON storage. Move them to a transactional shared
+  database and add login rate limiting before running multiple backend workers or deploying publicly.
+- Password reset email delivery requires SMTP configuration; without it the API keeps the response
+  generic but cannot deliver the link.
 - PostgreSQL/PostGIS, Redis and MinIO are optional; the prototype defaults to local JSON storage and an
   in-memory cache so it runs with zero external services.
 - Synthetic demo imagery is illustrative only, and never presented as real satellite data.

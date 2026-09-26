@@ -14,10 +14,14 @@ export default function Home() {
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-signal">Geospatial analysis workspace</p>
           <p className="mt-1 text-sm text-mist-400">Satellite imagery, made queryable.</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded border border-ink-600 px-3 py-1.5 text-xs text-mist-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-flag" />
-          Prototype environment
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/login" className="text-sm text-mist-300 hover:text-mist-100">Sign in</Link>
+          <Link to="/register" className="btn-ghost !px-3 !py-1.5">Create account</Link>
+          <span className="inline-flex items-center gap-2 rounded border border-ink-600 px-3 py-1.5 text-xs text-mist-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-flag" />
+            Prototype environment
+          </span>
+        </div>
       </div>
 
       <section className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">

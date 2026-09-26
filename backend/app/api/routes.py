@@ -12,6 +12,7 @@ from app.services.query_router import Intent
 from app.utils.errors import UserError
 
 router = APIRouter(prefix="/api")
+public_router = APIRouter(prefix="/api")
 _ID = re.compile(r"^[A-Za-z0-9\-]{3,48}$")
 
 
@@ -21,7 +22,7 @@ def _id(v):
     return v
 
 
-@router.get("/health")
+@public_router.get("/health")
 def health():
     return {"status": "ok", "version": settings.version, "cache": deps.cache.backend, "storage": settings.storage_backend,
             "rasterio": metadata_service.HAS_RASTERIO, "engines": {k: m.name for k, m in deps.registry.models.items()}}
